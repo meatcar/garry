@@ -107,7 +107,7 @@ describe("findNixpkgsRev", () => {
 
 const SAMPLE_FLAKE = `{
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     # gstack-playwright-version: 1.58.2
     # Pinned so playwright-driver matches gstack's Playwright version. The
     # update-pin workflow keeps marker + rev + lock in sync.
@@ -131,7 +131,7 @@ describe("readFlakePin / applyFlakePin", () => {
     const updated = applyFlakePin(SAMPLE_FLAKE, next);
     expect(readFlakePin(updated)).toEqual(next);
     // Only the pin lines change; the plain nixpkgs input is untouched.
-    expect(updated).toContain('nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable"');
+    expect(updated).toContain('nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11"');
     expect(updated).toContain("keeps marker + rev + lock in sync");
   });
 
