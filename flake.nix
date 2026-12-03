@@ -3,15 +3,10 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-    # gstack-playwright-version: 1.58.2
-    # Pinned so playwright-driver matches gstack's Playwright version (see src/nixos.ts).
-    # NOTE: separate from nixpkgs: Playwright needs browsers for its exact version; gstack bumps it off the NixOS release cycle.
-    # The update-pin workflow (or `bun run update-pin`) keeps marker + rev + lock in sync.
-    nixpkgs-playwright.url = "github:NixOS/nixpkgs/7f6a6fb1c76e09426d6125e7e2543efe2a7f74e3";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { self, nixpkgs, nixpkgs-playwright, flake-utils }:
+  outputs = { self, nixpkgs, flake-utils }:
     flake-utils.lib.eachSystem [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ] (system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
@@ -25,16 +20,23 @@
             cp -r src $out/
           '';
         };
+        # Built on first use by src/nixos.ts, so only NixOS hosts fetch Chromium.
+        playwright-browsers-nix = pkgs.writeText "playwright-browsers.nix" ''
+          import ${./nix}/playwright-browsers.nix { pkgs = import ${nixpkgs} { system = "${system}"; }; }
+        '';
       in {
-        packages.bun = pkgs.bun;
-        packages.default = pkgs.writeShellApplication {
-          name = "garry";
-          runtimeInputs = [ pkgs.bun ];
-          # Hand src/nixos.ts the pinned nixpkgs so it builds the matching Chromium.
-          text = ''
-            export GARRY_PLAYWRIGHT_NIXPKGS=${nixpkgs-playwright}
-            exec bun "${garry-src}/src/cli.ts" "$@"
-          '';
+        packages = {
+          bun = pkgs.bun;
+          default = pkgs.writeShellApplication {
+            name = "garry";
+            runtimeInputs = [ pkgs.bun ];
+            text = ''
+              export GARRY_PLAYWRIGHT_BROWSERS_NIX=${playwright-browsers-nix}
+              exec bun "${garry-src}/src/cli.ts" "$@"
+            '';
+          };
+        } // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+          playwright-browsers = import ./nix/playwright-browsers.nix { inherit pkgs; };
         };
       }
     );

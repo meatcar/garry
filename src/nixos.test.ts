@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { browsersExpr, parseBrowsersCache, playwrightEnv } from "./nixos.ts";
+import { parseBrowsersCache, playwrightEnv } from "./nixos.ts";
 
 describe("playwrightEnv", () => {
   const browsers = "/nix/store/abc-playwright-browsers";
@@ -33,26 +33,20 @@ describe("playwrightEnv", () => {
   });
 });
 
-describe("browsersExpr", () => {
-  test("includes the headless shell playwright needs for default headless launches", () => {
-    expect(browsersExpr("/nix/store/x-nixpkgs")).toContain("withChromiumHeadlessShell = true");
-  });
-});
-
 describe("parseBrowsersCache", () => {
-  const expr = browsersExpr("/nix/store/x-nixpkgs");
+  const nixFile = "/nix/store/x-playwright-browsers.nix";
   const path = "/nix/store/y-playwright-browsers";
 
-  test("round-trips a matching expression", () => {
-    expect(parseBrowsersCache(`${expr}\n${path}\n`, expr)).toBe(path);
+  test("round-trips a matching Nix file", () => {
+    expect(parseBrowsersCache(`${nixFile}\n${path}\n`, nixFile)).toBe(path);
   });
 
-  test("rejects a cache built from a different expression", () => {
-    const other = browsersExpr("/nix/store/z-nixpkgs");
-    expect(parseBrowsersCache(`${other}\n${path}\n`, expr)).toBeUndefined();
+  test("rejects a cache built from a different Nix file", () => {
+    const other = "/nix/store/z-playwright-browsers.nix";
+    expect(parseBrowsersCache(`${other}\n${path}\n`, nixFile)).toBeUndefined();
   });
 
   test("rejects the legacy path-only cache format", () => {
-    expect(parseBrowsersCache(`${path}\n`, expr)).toBeUndefined();
+    expect(parseBrowsersCache(`${path}\n`, nixFile)).toBeUndefined();
   });
 });

@@ -33,19 +33,18 @@ jobs:
 
       - uses: DeterminateSystems/nix-installer-action@main
 
-      # The strong pin check: the pinned rev must actually ship playwright-driver
-      # at the version the flake.nix marker claims. Fails on Renovate-style
-      # marker-only bumps until `bun run update-pin` completes them.
-      - name: Verify nixpkgs-playwright pin matches its marker
+      # The strong pin check: the pinned revisions must be the ones Playwright
+      # itself declares for the marked version. Hashes are checked by the build.
+      - name: Verify Playwright pin matches upstream
         run: |
-          marker=$(grep -oP 'gstack-playwright-version:\s*\K[0-9.]+' flake.nix)
-          rev=$(grep -oP 'nixpkgs-playwright\.url = "github:NixOS/nixpkgs/\K[0-9a-f]{40}' flake.nix)
-          locked=$(nix eval --raw --impure --expr '(builtins.fromJSON (builtins.readFile ./flake.lock)).nodes.nixpkgs-playwright.locked.rev')
-          echo "marker=$marker rev=$rev locked=$locked"
-          [ "$rev" = "$locked" ] || { echo "flake.lock is stale — run 'bun run update-pin'"; exit 1; }
-          driver=$(nix eval --raw "github:NixOS/nixpkgs/$rev#playwright-driver.version")
-          echo "driver=$driver"
-          [ "$driver" = "$marker" ] || { echo "pinned rev ships playwright-driver $driver, marker says $marker — run 'bun run update-pin'"; exit 1; }
+          version=$(jq -r .playwrightVersion nix/playwright.json)
+          echo "playwright=$version"
+          curl -fsSL "https://raw.githubusercontent.com/microsoft/playwright/v$version/packages/playwright-core/browsers.json" \
+            | jq -e --slurpfile pin nix/playwright.json '
+                [.browsers[] | select(.name == "chromium" or .name == "chromium-headless-shell")
+                  | {(.name): {revision, browserVersion}}] | add
+                == ($pin[0].browsers | map_values({revision, browserVersion}))' \
+            || { echo "nix/playwright.json disagrees with Playwright $version — run 'bun run update-pin'"; exit 1; }
 
       - name: Build garry package
         run: nix build .#
@@ -65,14 +64,12 @@ jobs:
             flake:
               - 'flake.nix'
               - 'flake.lock'
+              - 'nix/**'
 
       - name: Smoke-test the pinned chromium bundle
         if: steps.changes.outputs.flake == 'true' || github.event_name != 'pull_request'
         run: |
-          rev=$(grep -oP 'nixpkgs-playwright\.url = "github:NixOS/nixpkgs/\K[0-9a-f]{40}' flake.nix)
-          # Same bundle expression as browsersExpr in src/nixos.ts — keep in sync.
-          out=$(nix build --no-link --print-out-paths --impure --expr \
-            "(import (builtins.getFlake \"github:NixOS/nixpkgs/$rev\") { }).playwright-driver.browsers-chromium.override { withChromiumHeadlessShell = true; }")
+          out=$(nix build --no-link --print-out-paths .#playwright-browsers)
           echo "browsers bundle: $out"
           # -L: the bundle symlinks each browser dir to its own store path.
           # Both binaries must exist: playwright's default headless launch uses

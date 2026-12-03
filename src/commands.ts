@@ -34,7 +34,7 @@ async function buildSandboxEnv(): Promise<Record<string, string>> {
   const override = process.env.PLAYWRIGHT_BROWSERS_PATH;
   let nixBrowsers: string | undefined;
   if (isNixOS() && !override) {
-    console.log("• NixOS detected — using nixpkgs playwright-driver browsers");
+    console.log("• NixOS detected — using Nix-built Playwright browsers");
     nixBrowsers = await buildPlaywrightBrowsers();
   }
 

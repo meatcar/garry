@@ -3,7 +3,7 @@
   "extends": ["config:recommended"],
   "nix": {
     "enabled": false,
-    "description": "flake.lock updates would silently unpin nixpkgs-playwright; the pin is managed by the update-pin workflow instead"
+    "description": "nixpkgs follows a NixOS release branch, moved by hand; the Playwright browsers are pinned by the update-pin workflow"
   },
   "packageRules": [
     {

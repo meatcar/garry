@@ -15,7 +15,7 @@
   "scripts": {
     "check": "tsc --noEmit",
     "test": "bun test",
-    "update-pin": "bun run scripts/update-nixpkgs-pin.ts"
+    "update-pin": "bun run scripts/update-playwright-pin.ts"
   },
   "engines": {
     "bun": ">=1.4.4"
