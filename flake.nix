@@ -2,11 +2,12 @@
   description = "Run gstack (garrytan/gstack) with a separate home and Claude Code config";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    nix-templates.url = "github:meatcar/nix-templates/release-26.11";
+    nixpkgs.follows = "nix-templates/nixpkgs";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { self, nixpkgs, flake-utils }:
+  outputs = { self, nixpkgs, flake-utils, ... }:
     flake-utils.lib.eachSystem [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ] (system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
