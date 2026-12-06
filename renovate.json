@@ -2,8 +2,15 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "nix": {
-    "enabled": false,
-    "description": "nixpkgs follows a NixOS release branch, moved by hand; the Playwright browsers are pinned by the update-pin workflow"
+    "enabled": true,
+    "description": "nixpkgs follows nix-templates, which only lock file maintenance moves; the Playwright browsers are pinned by the update-pin workflow"
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "description": "Run after nix-templates bumps its lock (08:00-11:59 UTC); one PR per manager, so a bun.lock failure cannot hold back nixpkgs",
+    "schedule": ["* 12-15 * * *"],
+    "additionalBranchPrefix": "{{manager}}-",
+    "commitMessageSuffix": "({{manager}})"
   },
   "packageRules": [
     {
