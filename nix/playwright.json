@@ -1,20 +1,20 @@
 {
-  "playwrightVersion": "1.65.0",
+  "playwrightVersion": "1.65.2",
   "browsers": {
     "chromium": {
-      "revision": "1254",
-      "browserVersion": "158.0.8127.18",
+      "revision": "1255",
+      "browserVersion": "159.0.8154.6",
       "hashes": {
-        "x86_64-linux": "sha256-2tXkM8xiP4vn7zAG24LWqB8pMlFZD/gueiNlNY46j2M=",
-        "aarch64-linux": "sha256-ptxdNg/7psmgOqC2TqoCS1Rzm25KxXAReMcOINmY8RA="
+        "x86_64-linux": "sha256-Gddc4+P4EfMzyIYeS4mTFXaXEqIuwCW1Ko17/Mnzmfk=",
+        "aarch64-linux": "sha256-GWGci/UOA0YzUSTpLkfIMJ+O86jlXHncXQCRx22dGZg="
       }
     },
     "chromium-headless-shell": {
-      "revision": "1254",
-      "browserVersion": "158.0.8127.18",
+      "revision": "1255",
+      "browserVersion": "159.0.8154.6",
       "hashes": {
-        "x86_64-linux": "sha256-CJB0HhSaPLj84F9wPn633mn4JzR6IyJcW4QK21YSMnY=",
-        "aarch64-linux": "sha256-SqW6vOF+X7XbWVAdmezjL1xPufEF6B69IoDKiB8lql4="
+        "x86_64-linux": "sha256-pcaNqbYfyrcgiDvpZJKSpVzF1byesfwDzJBNk5Srh9Q=",
+        "aarch64-linux": "sha256-vbPWUHPvfEnL432TlPN76AjOn9OQaGVU6DY7IvTmcvo="
       }
     }
   }
